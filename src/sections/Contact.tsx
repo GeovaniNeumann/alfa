@@ -1,9 +1,15 @@
 import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { Mail, Clock, MapPin, Send, CircleCheck, Lock, ChevronDown } from 'lucide-react'
+import { Mail, Clock, MapPin, CircleCheck, Lock, ChevronDown } from 'lucide-react'
 import { SectionHeading } from '../components/SectionHeading'
 import { WhatsAppIcon, InstagramIcon, FacebookIcon } from '../components/icons'
 import { site, whatsappLink } from '../config/site'
-import { contactSchema, buildWhatsAppMessage, formatPhone, serviceOptions, priorityOptions, LIMITS, type ContactField } from '../lib/contact'
+import { 
+  contactSchema, 
+  buildWhatsAppMessage, 
+  formatPhone, 
+  serviceOptions, 
+  type ContactField 
+} from '../lib/contact'
 
 type Errors = Partial<Record<ContactField, string>>
 const COOLDOWN_MS = 10_000
@@ -13,7 +19,6 @@ export function Contact() {
   const formRef = useRef<HTMLFormElement>(null)
   const [errors, setErrors] = useState<Errors>({})
   const [phone, setPhone] = useState('')
-  const [msgLen, setMsgLen] = useState(0)
   const [sent, setSent] = useState(false)
   const [busy, setBusy] = useState(false)
   const lastSubmit = useRef(0)
@@ -33,7 +38,7 @@ export function Contact() {
       phone: String(fd.get('phone') ?? ''),
       email: String(fd.get('email') ?? ''),
       service: String(fd.get('service') ?? ''),
-      priority: String(fd.get('priority') ?? 'Normal'),
+      priority: 'Normal', // Valor fixo já que removemos a seleção visual
       message: String(fd.get('message') ?? ''),
       consent: fd.get('consent') === 'on',
     })
@@ -61,7 +66,6 @@ export function Contact() {
     setSent(true)
     formRef.current?.reset()
     setPhone('')
-    setMsgLen(0)
     window.setTimeout(() => setBusy(false), COOLDOWN_MS)
   }
 
@@ -145,7 +149,7 @@ export function Contact() {
                 </div>
               </Field>
               <Field id={fid('message')} label="Como podemos ajudar?" required error={errors.message} className="sm:col-span-2">
-                <textarea id={fid('message')} name="message" rows={4} placeholder="Descreva sua necessidade..." onInput={(e) => { setMsgLen(e.currentTarget.value.length); clearError('message') }} className={`${inputCls(errors.message)} min-h-[120px] resize-y`} />
+                <textarea id={fid('message')} name="message" rows={4} placeholder="Descreva sua necessidade..." onInput={() => clearError('message')} className={`${inputCls(errors.message)} min-h-[120px] resize-y`} />
               </Field>
             </div>
 
